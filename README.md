@@ -14,14 +14,20 @@ REST API layer
 🔐 Infrastructure
 -------------------
 Render cloud deployment
+
 Cloudflare edge routing
+
 Dynamic port binding
+
 --------------------
 📊 Observability
 --------------------
 Swagger UI
+
 Allure reports
+
 HTTP headers visibility
+
 
 Hosted in onRender.com
 
@@ -29,13 +35,18 @@ Hosted in onRender.com
 End point URLS to Access
 ------------------------
 https://orderbookvertx.onrender.com/docs/index.html
+
 https://orderbookvertx.onrender.com/docs/
+
 https://orderbookvertx.onrender.com/api/health
+
 ------------ STATIC ALLURE REPOT DASHBOARD FOR TEST CASES ---------
+
 https://orderbookvertx.onrender.com/allure/index.html
 
 WHAT IS WORKING PERFECTLY
 ----------------------------
+
 ✔ Order placement
 ✔ Order tracking
 ✔ API authentication
