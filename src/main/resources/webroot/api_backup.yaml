@@ -1,0 +1,290 @@
+openapi: 3.0.0
+
+info:
+  title: Orderbook Trading API
+  version: 1.0.0
+  description: APIs for Order, OrderBook and Trade services
+
+servers:
+  - url: http://localhost:9090
+
+paths:
+
+  /api/orders:
+    post:
+      summary: Place a new order
+      tags:
+        - OrderService
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderRequest'
+            example:
+              symbol: BTCZAR
+              price: 100.0
+              quantity: 10
+              orderSide: BUY
+      responses:
+        '201':
+          description: Successfully received and processed order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponse'
+
+  #   OPEN ORDERS (FIXED)
+  /api/{symbol}/orders:
+    get:
+      summary: Get all open orders
+      tags:
+        - OrderBookService
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          description: Trading symbol (e.g. BTCZAR)
+          schema:
+            type: string
+            example: BTCZAR
+      responses:
+        '200':
+          description: Open orders list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Order'
+
+  #   BUY ORDERS (FIXED)
+  /api/{symbol}/orders/buy:
+    get:
+      summary: Get all BUY orders
+      tags:
+        - OrderBookService
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          description: Trading symbol
+          schema:
+            type: string
+            example: BTCZAR
+      responses:
+        '200':
+          description: Buy orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Order'
+
+  #   SELL ORDERS (FIXED)
+  /api/{symbol}/orders/sell:
+    get:
+      summary: Get all SELL orders
+      tags:
+        - OrderBookService
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          description: Trading symbol
+          schema:
+            type: string
+            example: BTCZAR
+      responses:
+        '200':
+          description: Sell orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Order'
+
+  #   TRADES (GLOBAL OR KEEP AS IS)
+  /api/trades:
+    get:
+      summary: Get trade executions (all symbols)
+      tags:
+        - TradeService
+      responses:
+        '200':
+          description: List of trades
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Trade'
+
+  #   ORDERBOOK (ALREADY CORRECT)
+  /api/{symbol}/orderbook:
+    get:
+      summary: Get order book by symbol
+      tags:
+        - OrderBookService
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          description: Trading symbol
+          schema:
+            type: string
+            example: BTCZAR
+      responses:
+        '200':
+          description: Order book response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderBookResponse'
+
+  #   TRADE HISTORY (ALREADY CORRECT)
+  /api/{symbol}/tradehistory:
+    get:
+      summary: Get trade history by symbol
+      tags:
+        - TradeService
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          description: Trading symbol
+          schema:
+            type: string
+            example: BTCZAR
+      responses:
+        '200':
+          description: Trade history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Trade'
+
+  #   HEALTH
+  /api/health:
+    get:
+      summary: Health check
+      tags:
+        - System
+      responses:
+        '200':
+          description: Service is running
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: UP
+
+components:
+
+  schemas:
+
+    OrderRequest:
+      type: object
+      required:
+        - symbol
+        - price
+        - quantity
+        - orderSide
+      properties:
+        symbol:
+          type: string
+          example: BTCZAR
+        price:
+          type: number
+          format: double
+          example: 100.0
+        quantity:
+          type: number
+          format: double
+          example: 10
+        orderSide:
+          type: string
+          enum: [BUY, SELL]
+          example: BUY
+
+    OrderResponse:
+      type: object
+      properties:
+        orderId:
+          type: string
+        status:
+          type: string
+        message:
+          type: string
+        filledQuantity:
+          type: number
+        remainingQuantity:
+          type: number
+
+    Order:
+      type: object
+      properties:
+        id:
+          type: string
+        symbol:
+          type: string
+        price:
+          type: number
+        quantity:
+          type: number
+        remainingQuantity:
+          type: number
+        filledQuantity:
+          type: number
+        orderSide:
+          type: string
+          enum: [BUY, SELL]
+        timestamp:
+          type: string
+          format: date-time
+
+    Trade:
+      type: object
+      properties:
+        tradeId:
+          type: string
+        price:
+          type: number
+        quantity:
+          type: number
+        timestamp:
+          type: string
+          format: date-time
+
+    OrderBookLevel:
+      type: object
+      properties:
+        price:
+          type: string
+        quantity:
+          type: string
+        orderCount:
+          type: integer
+        orderSide:
+          type: string
+        currencyPair:
+          type: string
+
+    OrderBookResponse:
+      type: object
+      properties:
+        bids:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderBookLevel'
+        asks:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderBookLevel'

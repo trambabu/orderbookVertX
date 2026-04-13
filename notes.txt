@@ -1,0 +1,161 @@
+ How to Use in Swagger UI
+
+After opening Swagger:
+
+Click 🔒 Authorize
+
+User Enter: my-secret-token
+
+Click Authorize
+Now All Apis works. without authroisation you receive unauthorisation response 401
+
+ ****************************************************
+ Component         Responsibility     
+ ----------------  ------------------ 
+ OrderService      Accept orders      
+ MatchingEngine    Match trades       
+ OrderBookService  Maintain book view 
+ TradeService      Store trades       
+**********************************************************
+
+POST /orders
+   ↓
+OrderService
+   ↓
+MatchingEngine (stores orders)
+
+GET /orders       → OrderService → MatchingEngine
+GET /orderbook    → OrderBookService → MatchingEngine
+GET /trades       → OrderService → MatchingEngine
+**********************************************************
+
+POST /api/orders
+Get orderbook:
+GET /api/BTCZAR/orderbook
+Get open orders:
+GET /api/orders?symbol=BTCZAR
+Get BUY only:
+GET /api/orders/buy?symbol=BTCZAR
+Get SELL only:
+GET /api/orders/sell?symbol=BTCZAR
+Get trades:
+GET /api/trades
+
+**********************************************************
+
+Scenario                 Expected Result  
+ ----------------------- ---------------- 
+ BUY 10, SELL 5 only      PARTIALLY_FILLED 
+ BUY 10, SELL 5 + SELL 5  FILLED           
+ BUY 10, SELL 10          FILLED           
+ BUY 5, SELL 5            FILLED           
+
+// Swagger End point for testing
+http://localhost:9090/docs/
+
+// Vert.x server health status
+http://localhost:9090/api/health
+
+
+******************************************************
+TEST 1 : Step 1 — Place BUY
+*****************************************************
+POST :
+http://localhost:9090/api/orders
+{
+  "symbol": "BTCZAR",
+  "price": 100,
+  "quantity": 10,
+  "side": "BUY"
+}
+
+CURL : curl -X 'POST' \
+  'http://localhost:9090/api/orders' \
+  -H 'accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "symbol": "BTCZAR",
+  "price": 100,
+  "quantity": 10,
+  "side": "BUY"
+}'
+
+Response Body :
+{
+  "orderId": "b25423af-c7ab-44a5-be7e-d928db1296fc",
+  "status": "ACCEPTED",
+  "filledQuantity": 0,
+  "remainingQuantity": 10
+}
+
+Interpretation : Why it returns ACCEPTED
+--------------------------
+1. Order is placed successfully
+2. Order is placed successfully
+3. No matching orders found
+4. You placed a BUY order
+5. But there is no SELL order in the system yet
+**************************
+TEST 2: STEP 2 - Place SELL (THIS TRIGGERS MATCH)
+*****************************************************
+POST URL : http://localhost:9090/api/orders
+{
+  "symbol": "BTCZAR",
+  "price": 95,
+  "quantity": 5,
+  "side": "SELL"
+}
+
+CURL : 
+curl -X 'POST' \
+  'http://localhost:9090/api/orders' \
+  -H 'accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "symbol": "BTCZAR",
+  "price": 95,
+  "quantity": 5,
+  "side": "SELL"
+}'
+
+Response Body :
+{
+  "orderId": "0279d0e8-6770-4c98-9be4-c142f6bdf8a5",
+  "status": "FILLED",
+  "filledQuantity": 5,
+  "remainingQuantity": 0
+}
+
+*******************************
+
+ALLURE Report Library Download :
+https://github.com/allure-framework/allure2/releases
+
+************************Python Server dashboard for Test Results on 8080 port*********************************************
+
+ 
+mvn clean test
+allure generate allure-results -o allure-report --clean
+cd allure-report
+python -m http.server 8080
+http://localhost:8080/
+
+---- or --- one step command for the python server dashboard view ---
+mvn clean test && allure generate allure-results -o allure-report --clean && cd allure-report && python -m http.server 8080
+
+*************************************** Allure Report Dashboard with Random Port************
+
+if we dont use python server allure will use random ports every time when we started the dashboard
+For Allure Test Result Reports  :
+
+mvn clean test
+allure serve allure-results
+http://127.0.0.1:61781/
+
+********************************
+logger.trace("Detailed debug");
+logger.debug("Debug info");
+logger.info("General info");
+logger.warn("Warning");
+logger.error("Error occurred", exception);
+********************************

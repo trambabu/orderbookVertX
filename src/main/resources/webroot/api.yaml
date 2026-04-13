@@ -1,0 +1,346 @@
+openapi: 3.0.0
+
+info:
+  title: Orderbook Trading API
+  version: 1.1.0
+  description: APIs for Order, OrderBook and Trade services with Authentication & Limit Orders
+
+ 
+	  
+security:
+  - ApiKeyAuth: []
+
+  # (ROOT LEVEL)
+externalDocs:
+    description: Clcik to Me 📊 View Allure Report for JUnit Test Cases [Non Swagger UI Test Report]
+    url: /allure/index.html
+
+paths:
+
+
+  # ================= PLACE ORDER =================
+  externalDocs:
+     description: 📊 View Allure Report for Junit Test Cases [Non Swagger-UI Test Report]
+     url: /allure/index.html	
+	   
+  /api/orders:
+    post:
+      summary: Place a new market order
+      tags:
+        - OrderService
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderRequest'
+            example:
+              symbol: BTCZAR
+              price: 100.0
+              quantity: 10
+              orderSide: BUY
+      responses:
+        '201':
+          description: Order placed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponse'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # ================= LIMIT ORDER =================
+  /api/orders/limit:
+    post:
+      summary: Place a limit order
+      tags:
+        - OrderService
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderRequest'
+            example:
+              symbol: BTCZAR
+              price: 500.0
+              quantity: 5
+              orderSide: SELL
+      responses:
+        '201':
+          description: Limit order accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponse'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # ================= OPEN ORDERS =================
+  /api/{symbol}/orders:
+    get:
+      summary: Get all open orders
+      tags:
+        - OrderBookService
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          schema:
+            type: string
+            example: BTCZAR
+      responses:
+        '200':
+          description: Open orders list
+        '400':
+          description: Bad request
+        '401':
+          description: Unauthorized
+
+  # ================= BUY ORDERS =================
+  /api/{symbol}/orders/buy:
+    get:
+      summary: Get BUY orders
+      tags:
+        - OrderBookService
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Buy orders
+        '400':
+          description: Bad request
+        '401':
+          description: Unauthorized
+
+  # ================= SELL ORDERS =================
+  /api/{symbol}/orders/sell:
+    get:
+      summary: Get SELL orders
+      tags:
+        - OrderBookService
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Sell orders
+        '400':
+          description: Bad request
+        '401':
+          description: Unauthorized
+
+  # ================= TRADES =================
+  /api/trades:
+    get:
+      summary: Get all trades
+      tags:
+        - TradeService
+      security:
+        - ApiKeyAuth: []
+      responses:
+        '200':
+          description: Trade list
+        '401':
+          description: Unauthorized
+
+  # ================= ORDERBOOK =================
+  /api/{symbol}/orderbook:
+    get:
+      summary: Get order book
+      tags:
+        - OrderBookService
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Orderbook
+        '400':
+          description: Bad request
+        '401':
+          description: Unauthorized
+
+  # ================= TRADE HISTORY =================
+  /api/{symbol}/tradehistory:
+    get:
+      summary: Get trade history
+      tags:
+        - TradeService
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Trade history
+        '400':
+          description: Bad request
+        '401':
+          description: Unauthorized
+
+  # ================= HEALTH (PUBLIC) =================
+  /api/health:
+    get:
+      summary: Health check
+      tags:
+        - System
+      security: []   # 🔥 PUBLIC ENDPOINT
+      responses:
+        '200':
+          description: Service running
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: UP
+
+# ================= COMPONENTS =================
+components:
+
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-KEY
+
+  schemas:
+
+    OrderRequest:
+      type: object
+      required:
+        - symbol
+        - price
+        - quantity
+        - orderSide
+      properties:
+        symbol:
+          type: string
+        price:
+          type: number
+        quantity:
+          type: number
+        orderSide:
+          type: string
+          enum: [BUY, SELL]
+
+    OrderResponse:
+      type: object
+      properties:
+        orderId:
+          type: string
+        status:
+          type: string
+        filledQuantity:
+          type: number
+        remainingQuantity:
+          type: number
+
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        code:
+          type: integer
+
+    Order:
+      type: object
+      properties:
+        id:
+          type: string
+        symbol:
+          type: string
+        price:
+          type: number
+        quantity:
+          type: number
+        remainingQuantity:
+          type: number
+        filledQuantity:
+          type: number
+        orderSide:
+          type: string
+        timestamp:
+          type: string
+
+    Trade:
+      type: object
+      properties:
+        id:
+          type: string
+        price:
+          type: number
+        quantity:
+          type: number
+        tradedAt:
+          type: string
+        takerSide:
+          type: string
+        sequenceId:
+          type: integer
+        quoteVolume:
+          type: number
+        symbol:
+          type: string
+
+    OrderBookResponse:
+      type: object
+      properties:
+        bids:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
+        asks:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
